@@ -12,6 +12,11 @@ import {
   Figma,
   FileText
 } from "lucide-react";
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const skills = [
   { name: "HTML/CSS", level: 95, icon: Globe, category: "Frontend" },
@@ -39,10 +44,100 @@ const categories = [
 ];
 
 const SkillsSection = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLDivElement>(null);
+  const coreSkillsRef = useRef<HTMLDivElement>(null);
+  const detailedSkillsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      // Animate heading
+      if (headingRef.current) {
+        gsap.fromTo(headingRef.current,
+          { y: 50, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 1,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: headingRef.current,
+              start: "top 80%",
+              toggleActions: "play none none reverse"
+            }
+          }
+        );
+      }
+
+      // Animate core skills cards
+      if (coreSkillsRef.current) {
+        const cards = coreSkillsRef.current.querySelectorAll('.skill-card');
+        gsap.fromTo(cards,
+          { y: 80, opacity: 0, scale: 0.8 },
+          {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 0.8,
+            stagger: 0.15,
+            ease: "back.out(1.7)",
+            scrollTrigger: {
+              trigger: coreSkillsRef.current,
+              start: "top 80%",
+              toggleActions: "play none none reverse"
+            }
+          }
+        );
+      }
+
+      // Animate detailed skills sections
+      if (detailedSkillsRef.current) {
+        const skillSections = detailedSkillsRef.current.querySelectorAll('.skill-category');
+        skillSections.forEach((section) => {
+          gsap.fromTo(section,
+            { x: -100, opacity: 0 },
+            {
+              x: 0,
+              opacity: 1,
+              duration: 1,
+              ease: "power3.out",
+              scrollTrigger: {
+                trigger: section,
+                start: "top 85%",
+                toggleActions: "play none none reverse"
+              }
+            }
+          );
+
+          // Animate progress bars
+          const progressBars = section.querySelectorAll('.skill-progress');
+          progressBars.forEach((bar, index) => {
+            gsap.fromTo(bar,
+              { scaleX: 0, transformOrigin: "left" },
+              {
+                scaleX: 1,
+                duration: 1,
+                delay: index * 0.1,
+                ease: "power2.out",
+                scrollTrigger: {
+                  trigger: section,
+                  start: "top 80%",
+                  toggleActions: "play none none reverse"
+                }
+              }
+            );
+          });
+        });
+      }
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <section id="skills" className="py-12 sm:py-20 px-4 sm:px-6 bg-muted/20 w-full overflow-x-hidden">
+    <section ref={sectionRef} id="skills" className="py-12 sm:py-20 px-4 sm:px-6 bg-muted/20 w-full overflow-x-hidden">
       <div className="container mx-auto max-w-6xl w-full">
-        <div className="text-center mb-12 sm:mb-16">
+        <div ref={headingRef} className="text-center mb-12 sm:mb-16">
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 sm:mb-6">
             Skills & <span className="text-gradient-primary">Technologies</span>
           </h2>
@@ -53,8 +148,8 @@ const SkillsSection = () => {
         </div>
 
         {/* Core Skills Overview */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-12 sm:mb-16 w-full">
-          <Card className="glass-card hover-lift text-center p-4 sm:p-6 lg:p-8 w-full">
+        <div ref={coreSkillsRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-12 sm:mb-16 w-full">
+          <Card className="glass-card hover-lift text-center p-4 sm:p-6 lg:p-8 w-full skill-card">
             <div className="mb-4 flex justify-center">
               <div className="w-16 h-16 glass rounded-2xl flex items-center justify-center glow-primary">
                 <Palette className="w-8 h-8 text-primary" />
@@ -64,7 +159,7 @@ const SkillsSection = () => {
             <p className="text-muted-foreground text-sm">Creating beautiful, user-centric interfaces</p>
           </Card>
 
-          <Card className="glass-card hover-lift text-center p-4 sm:p-6 lg:p-8 w-full">
+          <Card className="glass-card hover-lift text-center p-4 sm:p-6 lg:p-8 w-full skill-card">
             <div className="mb-4 flex justify-center">
               <div className="w-16 h-16 glass rounded-2xl flex items-center justify-center glow-secondary">
                 <Code2 className="w-8 h-8 text-secondary" />
@@ -74,7 +169,7 @@ const SkillsSection = () => {
             <p className="text-muted-foreground text-xs sm:text-sm">Modern web applications with React</p>
           </Card>
 
-          <Card className="glass-card hover-lift text-center p-4 sm:p-6 lg:p-8 w-full">
+          <Card className="glass-card hover-lift text-center p-4 sm:p-6 lg:p-8 w-full skill-card">
             <div className="mb-4 flex justify-center">
               <div className="w-16 h-16 glass rounded-2xl flex items-center justify-center glow-accent">
                 <Server className="w-8 h-8 text-accent" />
@@ -84,7 +179,7 @@ const SkillsSection = () => {
             <p className="text-muted-foreground text-xs sm:text-sm">Robust APIs and server architecture</p>
           </Card>
 
-          <Card className="glass-card hover-lift text-center p-4 sm:p-6 lg:p-8 w-full">
+          <Card className="glass-card hover-lift text-center p-4 sm:p-6 lg:p-8 w-full skill-card">
             <div className="mb-4 flex justify-center">
               <div className="w-16 h-16 glass rounded-2xl flex items-center justify-center glow-primary">
                 <BarChart3 className="w-8 h-8 text-primary" />
@@ -96,10 +191,10 @@ const SkillsSection = () => {
         </div>
 
         {/* Detailed Skills */}
-        <div className="space-y-6 sm:space-y-8 w-full">
+        <div ref={detailedSkillsRef} className="space-y-6 sm:space-y-8 w-full">
           {categories.map((category, categoryIndex) => (
             category.skills.length > 0 && (
-              <Card key={category.name} className="glass-card hover-lift p-4 sm:p-6 lg:p-8 w-full">
+              <Card key={category.name} className="glass-card hover-lift p-4 sm:p-6 lg:p-8 w-full skill-category">
                 <h3 className={`text-2xl font-bold mb-6 text-gradient-${category.color}`}>
                   {category.name}
                 </h3>
@@ -109,8 +204,7 @@ const SkillsSection = () => {
                     return (
                       <div 
                         key={skill.name} 
-                        className="space-y-3 animate-slide-up"
-                        style={{ animationDelay: `${(categoryIndex * 100) + (skillIndex * 50)}ms` }}
+                        className="space-y-3"
                       >
                         <div className="flex items-center justify-between">
                           <div className="flex items-center space-x-3">
@@ -123,10 +217,12 @@ const SkillsSection = () => {
                             {skill.level}%
                           </span>
                         </div>
-                        <Progress 
-                          value={skill.level} 
-                          className="h-3 bg-muted/50"
-                        />
+                        <div className="skill-progress">
+                          <Progress 
+                            value={skill.level} 
+                            className="h-3 bg-muted/50"
+                          />
+                        </div>
                       </div>
                     );
                   })}

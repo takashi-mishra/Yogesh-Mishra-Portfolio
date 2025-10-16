@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,7 +7,16 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/components/ui/use-toast";
 import { Mail, Phone, Github, Linkedin, Send, MapPin } from "lucide-react";
 import emailjs from '@emailjs/browser';
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
+
 const ContactSection = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLDivElement>(null);
+  const formRef = useRef<HTMLDivElement>(null);
+  const infoRef = useRef<HTMLDivElement>(null);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -84,9 +93,92 @@ const ContactSection = () => {
       [e.target.name]: e.target.value
     });
   };
-  return <section id="contact" className="py-12 sm:py-20 px-4 sm:px-6 w-full overflow-x-hidden">
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      // Animate heading
+      if (headingRef.current) {
+        gsap.fromTo(headingRef.current,
+          { y: 50, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 1,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: headingRef.current,
+              start: "top 80%",
+              toggleActions: "play none none reverse"
+            }
+          }
+        );
+      }
+
+      // Animate form
+      if (formRef.current) {
+        gsap.fromTo(formRef.current,
+          { x: -100, opacity: 0, rotateY: -15 },
+          {
+            x: 0,
+            opacity: 1,
+            rotateY: 0,
+            duration: 1,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: formRef.current,
+              start: "top 80%",
+              toggleActions: "play none none reverse"
+            }
+          }
+        );
+
+        // Animate form fields
+        const fields = formRef.current.querySelectorAll('.form-field');
+        gsap.fromTo(fields,
+          { y: 30, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.6,
+            stagger: 0.1,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: formRef.current,
+              start: "top 75%",
+              toggleActions: "play none none reverse"
+            }
+          }
+        );
+      }
+
+      // Animate contact info cards
+      if (infoRef.current) {
+        const cards = infoRef.current.querySelectorAll('.contact-info-card');
+        gsap.fromTo(cards,
+          { x: 100, opacity: 0, scale: 0.9 },
+          {
+            x: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 0.8,
+            stagger: 0.15,
+            ease: "back.out(1.7)",
+            scrollTrigger: {
+              trigger: infoRef.current,
+              start: "top 80%",
+              toggleActions: "play none none reverse"
+            }
+          }
+        );
+      }
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  return <section ref={sectionRef} id="contact" className="py-12 sm:py-20 px-4 sm:px-6 w-full overflow-x-hidden">
       <div className="w-full max-w-6xl mx-auto">
-        <div className="text-center mb-12 sm:mb-16">
+        <div ref={headingRef} className="text-center mb-12 sm:mb-16">
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 sm:mb-6">
             Let's <span className="text-gradient-primary">Connect</span>
           </h2>
@@ -98,39 +190,41 @@ const ContactSection = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 w-full">
           {/* Contact Form */}
-          <div className="lg:col-span-5 w-full">
+          <div ref={formRef} className="lg:col-span-5 w-full">
             <Card className="glass-card hover-lift w-full">
               <div className="p-4 sm:p-6 lg:p-8">
                 <h3 className="text-xl sm:text-2xl font-bold text-gradient-secondary mb-4 sm:mb-6">Send a Message</h3>
                 
                 <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
-                <div className="space-y-2">
+                <div className="space-y-2 form-field">
                   <Label htmlFor="name" className="text-foreground">Name</Label>
                   <Input id="name" name="name" value={formData.name} onChange={handleChange} placeholder="Your full name" required className="glass border-white/20 focus:border-primary/50 focus:glow-primary" />
                 </div>
 
-                <div className="space-y-2">
+                <div className="space-y-2 form-field">
                   <Label htmlFor="email" className="text-foreground">Email</Label>
                   <Input id="email" name="email" type="email" value={formData.email} onChange={handleChange} placeholder="your.email@example.com" required className="glass border-white/20 focus:border-primary/50 focus:glow-primary" />
                 </div>
 
-                <div className="space-y-2">
+                <div className="space-y-2 form-field">
                   <Label htmlFor="message" className="text-foreground">Message</Label>
                   <Textarea id="message" name="message" value={formData.message} onChange={handleChange} placeholder="Tell me about your project or just say hello!" rows={6} required className="glass border-white/20 focus:border-primary/50 focus:glow-primary resize-none" />
                 </div>
 
-                <Button type="submit" variant="hero" size="lg" className="w-full group">
-                  <Send className="w-5 h-5 mr-2 group-hover:translate-x-1 transition-transform" />
-                  Send Message
-                </Button>
+                <div className="form-field">
+                  <Button type="submit" variant="hero" size="lg" className="w-full group">
+                    <Send className="w-5 h-5 mr-2 group-hover:translate-x-1 transition-transform" />
+                    Send Message
+                  </Button>
+                </div>
               </form>
               </div>
             </Card>
           </div>
 
           {/* Contact Information */}
-          <div className="lg:col-span-7 space-y-4 sm:space-y-6 w-full">
-            <Card className="glass-card hover-lift w-full">
+          <div ref={infoRef} className="lg:col-span-7 space-y-4 sm:space-y-6 w-full">
+            <Card className="glass-card hover-lift w-full contact-info-card">
               <div className="p-4 sm:p-6 space-y-4 sm:space-y-6">
                 <h3 className="text-xl sm:text-2xl font-bold text-gradient-accent mb-4 sm:mb-6">Get in Touch</h3>
                 
@@ -171,7 +265,7 @@ const ContactSection = () => {
             </Card>
 
             {/* Social Links */}
-            <Card className="glass-card hover-lift w-full">
+            <Card className="glass-card hover-lift w-full contact-info-card">
               <div className="p-4 sm:p-6">
                 <h3 className="text-lg sm:text-xl font-bold text-gradient-primary mb-4 sm:mb-6">Follow Me</h3>
                 
@@ -194,7 +288,7 @@ const ContactSection = () => {
             </Card>
 
             {/* Availability Status */}
-            <Card className="glass-card hover-lift w-full">
+            <Card className="glass-card hover-lift w-full contact-info-card">
               <div className="p-4 sm:p-6 text-center">
                 <div className="flex items-center justify-center space-x-2 mb-4">
                   <div className="w-3 h-3 bg-secondary rounded-full animate-pulse"></div>
